@@ -1,6 +1,5 @@
 package com.varas.ai.auth;
 
-import org.springframework.beans.BeanUtils;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
