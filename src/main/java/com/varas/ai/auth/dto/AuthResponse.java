@@ -6,6 +6,8 @@ public class AuthResponse {
 
 	private String accessToken;
 	
+	private String refreshToken;
+	
 	private String tokenType;
 	
 	private String email;
@@ -15,12 +17,15 @@ public class AuthResponse {
 	private UUID externalId;
 
 	public AuthResponse(String accessToken, String tokenType, String email, String firstName, UUID externalId) {
-		super();
 		this.accessToken = accessToken;
 		this.tokenType = tokenType;
 		this.email = email;
 		this.firstName = firstName;
 		this.externalId = externalId;
+	}
+
+	public AuthResponse() {
+		// TODO Auto-generated constructor stub
 	}
 
 	public String getAccessToken() {
@@ -61,6 +66,14 @@ public class AuthResponse {
 
 	public void setExternalId(UUID externalId) {
 		this.externalId = externalId;
+	}
+
+	public String getRefreshToken() {
+		return refreshToken;
+	}
+
+	public void setRefreshToken(String refreshToken) {
+		this.refreshToken = refreshToken;
 	}
 	
 	

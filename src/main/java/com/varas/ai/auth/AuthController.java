@@ -12,6 +12,7 @@ import com.varas.ai.auth.dto.LoginRequest;
 import com.varas.ai.auth.dto.SignupRequest;
 import com.varas.ai.auth.dto.SignupResponse;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 @RestController
@@ -30,8 +31,8 @@ public class AuthController {
 	}
 	
 	@PostMapping("/login")
-	public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest loginRequest) {
-		return null;
+	public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest loginRequest, HttpServletRequest request) {
+		return ResponseEntity.ok(authService.login(loginRequest, request));
 	}
 	
 }
