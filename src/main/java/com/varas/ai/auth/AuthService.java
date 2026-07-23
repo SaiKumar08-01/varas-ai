@@ -2,7 +2,6 @@ package com.varas.ai.auth;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Optional;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -23,6 +22,8 @@ import nl.basjes.parse.useragent.UserAgentAnalyzer;
 
 @Service
 public class AuthService {
+
+	private static final String BEARER = "Bearer";
 
 	private final UserRepository userRepo;
 
@@ -77,6 +78,19 @@ public class AuthService {
 		UserSession session = new UserSession();
 		String accessToken = tokenService.generateAccessToken();
 		String refreshToken = tokenService.generateRefreshToken();
+		buildUserSession(request, user, session, accessToken, refreshToken);
+
+		response.setAccessToken(accessToken);
+		response.setRefreshToken(refreshToken);
+		response.setEmail(user.getEmail());
+		response.setExternalId(user.getExternalId());
+		response.setFirstName(user.getFirstName());
+		response.setTokenType(BEARER);
+		return response;
+	}
+
+	private void buildUserSession(HttpServletRequest request, User user, UserSession session, String accessToken,
+			String refreshToken) {
 		String accessTokenHash = tokenService.hashToken(accessToken);
 		String refreshTokenHash = tokenService.hashToken(refreshToken);
 		session.setUser(user);
@@ -103,16 +117,7 @@ public class AuthService {
 		session.setRefreshTokenExpiresAt(now.plus(Duration.ofDays(30)));
 		session.setLastUsedAt(now);
 		session.setRevoked(false);
-
 		sessionRepository.save(session);
-
-		response.setAccessToken(accessToken);
-		response.setRefreshToken(refreshToken);
-		response.setEmail(user.getEmail());
-		response.setExternalId(user.getExternalId());
-		response.setFirstName(user.getFirstName());
-		response.setTokenType("Bearer");
-		return response;
 	}
 
 }
