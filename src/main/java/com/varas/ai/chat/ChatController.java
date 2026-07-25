@@ -9,14 +9,16 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.varas.ai.auth.dto.UserPrincipal;
+import com.varas.ai.auth.dto.UserPrincipalResponse;
 
 @RestController
 @RequestMapping("api/v1/chat")
 public class ChatController {
 
 	@GetMapping("/me")
-	public String me(@AuthenticationPrincipal UserPrincipal principal) {
-	    return principal.getEmail();
+	public ResponseEntity<UserPrincipalResponse> me(@AuthenticationPrincipal UserPrincipal principal) {
+		return ResponseEntity.ok(new UserPrincipalResponse(principal.getFirstName(), principal.getLastName(),
+				principal.getEmail(), principal.getRole().name()));
 	}
 	
 }

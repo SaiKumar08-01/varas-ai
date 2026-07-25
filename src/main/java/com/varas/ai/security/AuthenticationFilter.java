@@ -8,7 +8,9 @@ import java.util.Optional;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -16,6 +18,7 @@ import com.varas.ai.auth.AuthenticationTokenService;
 import com.varas.ai.auth.UserSession;
 import com.varas.ai.auth.UserSessionRepository;
 import com.varas.ai.auth.dto.UserPrincipal;
+import com.varas.ai.common.exception.InvalidAccessTokenException;
 import com.varas.ai.user.User;
 
 import jakarta.servlet.FilterChain;
@@ -30,16 +33,35 @@ public class AuthenticationFilter extends OncePerRequestFilter {
 
 	private final UserSessionRepository sessionRepo;
 
+	private final AuthenticationEntryPoint authenticationEntryPoint;
+
 	public AuthenticationFilter(AuthenticationTokenService authenticationTokenService,
-			UserSessionRepository sessionRepo) {
+			UserSessionRepository sessionRepo, AuthenticationEntryPoint authenticationEntryPoint) {
 		this.authenticationTokenService = authenticationTokenService;
 		this.sessionRepo = sessionRepo;
+		this.authenticationEntryPoint = authenticationEntryPoint;
 	}
 
 	@Override
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
 			throws ServletException, IOException {
 
+		try {
+			authenticate(request, response, filterChain);
+
+			filterChain.doFilter(request, response);
+
+		} catch (AuthenticationException ex) {
+
+			SecurityContextHolder.clearContext();
+
+			authenticationEntryPoint.commence(request, response, ex);
+		}
+
+	}
+
+	private void authenticate(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+			throws IOException, ServletException {
 		String authorizationHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
 
 		if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
@@ -54,14 +76,15 @@ public class AuthenticationFilter extends OncePerRequestFilter {
 		Optional<UserSession> session = sessionRepo.findByAccessToken(accessTokenHash);
 
 		if (session.isEmpty()) {
-			filterChain.doFilter(request, response);
-			return;
+			throw new InvalidAccessTokenException("Invalid access token");
 		}
 
 		UserSession userSession = session.get();
-		if (userSession.getRevoked() || Instant.now().isAfter(userSession.getAccessTokenExpiresAt())) {
-			filterChain.doFilter(request, response);
-			return;
+		if (userSession.getRevoked()) {
+			throw new InvalidAccessTokenException("Access token has been revoked");
+		}
+		if (Instant.now().isAfter(userSession.getAccessTokenExpiresAt())) {
+			throw new InvalidAccessTokenException("Access token expired");
 		}
 		User user = userSession.getUser();
 		UserPrincipal principal = new UserPrincipal(user.getId(), user.getExternalId(), userSession.getId(),
@@ -71,9 +94,6 @@ public class AuthenticationFilter extends OncePerRequestFilter {
 				null, Collections.emptyList());
 
 		SecurityContextHolder.getContext().setAuthentication(authenticationToken);
-
-		filterChain.doFilter(request, response);
-
 	}
 
 }

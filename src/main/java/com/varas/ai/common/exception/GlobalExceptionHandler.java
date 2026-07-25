@@ -24,5 +24,11 @@ public class GlobalExceptionHandler {
 		return ResponseEntity.status(HttpStatus.CONFLICT)
 				.body(new ApiErrorResponse(HttpStatus.CONFLICT.value(), ex.getMessage(), Instant.now()));
 	}
+	
+//	@ExceptionHandler(InvalidAccessTokenException.class)
+//	public ResponseEntity<ApiErrorResponse> handleInvalidAccessTokenException(InvalidAccessTokenException ex) {
+//		return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+//				.body(new ApiErrorResponse(HttpStatus.UNAUTHORIZED.value(), ex.getMessage(), Instant.now()));
+//	}
 
 }

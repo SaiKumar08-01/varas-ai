@@ -9,6 +9,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.varas.ai.auth.dto.AuthResponse;
 import com.varas.ai.auth.dto.LoginRequest;
+import com.varas.ai.auth.dto.LogoutResponse;
+import com.varas.ai.auth.dto.RefreshTokenRequest;
+import com.varas.ai.auth.dto.RefreshTokenResponse;
 import com.varas.ai.auth.dto.SignupRequest;
 import com.varas.ai.auth.dto.SignupResponse;
 
@@ -33,6 +36,16 @@ public class AuthController {
 	@PostMapping("/login")
 	public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest loginRequest, HttpServletRequest request) {
 		return ResponseEntity.ok(authService.login(loginRequest, request));
+	}
+	
+	@PostMapping("/refresh")
+	public ResponseEntity<RefreshTokenResponse> refreshAccessToken(@Valid @RequestBody RefreshTokenRequest refreshTokenRequest) {
+		return ResponseEntity.ok(authService.refresh(refreshTokenRequest));
+	}
+	
+	@PostMapping("/logout")
+	public ResponseEntity<LogoutResponse> logout() {
+		return ResponseEntity.ok(authService.logout());
 	}
 	
 }

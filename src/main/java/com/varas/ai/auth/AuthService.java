@@ -2,14 +2,21 @@ package com.varas.ai.auth;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Optional;
 
+import org.jspecify.annotations.Nullable;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.varas.ai.auth.dto.AuthResponse;
 import com.varas.ai.auth.dto.LoginRequest;
+import com.varas.ai.auth.dto.LogoutResponse;
+import com.varas.ai.auth.dto.RefreshTokenRequest;
+import com.varas.ai.auth.dto.RefreshTokenResponse;
 import com.varas.ai.auth.dto.SignupRequest;
 import com.varas.ai.auth.dto.SignupResponse;
+import com.varas.ai.auth.dto.UserPrincipal;
 import com.varas.ai.common.exception.InvalidCredentialsException;
 import com.varas.ai.common.exception.UserAlreadyExistsException;
 import com.varas.ai.user.Role;
@@ -17,6 +24,7 @@ import com.varas.ai.user.User;
 import com.varas.ai.user.UserRepository;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import nl.basjes.parse.useragent.UserAgent;
 import nl.basjes.parse.useragent.UserAgentAnalyzer;
 
@@ -118,6 +126,41 @@ public class AuthService {
 		session.setLastUsedAt(now);
 		session.setRevoked(false);
 		sessionRepository.save(session);
+	}
+
+	public RefreshTokenResponse refresh(RefreshTokenRequest refreshTokenRequest) {
+
+		String refreshTokenHash = tokenService.hashToken(refreshTokenRequest.getRefreshToken());
+		Optional<UserSession> optional = sessionRepository.findByRefreshToken(refreshTokenHash);
+		if (optional.isEmpty()) {
+			throw new InvalidCredentialsException("Invalid refresh token");
+		}
+		Instant now = Instant.now();
+		UserSession userSession = optional.get();
+		if (userSession.getRevoked() || now.isAfter(userSession.getRefreshTokenExpiresAt())) {
+			throw new InvalidCredentialsException("Invalid refresh token");
+		}
+		String accessToken = tokenService.generateAccessToken();
+		String accessTokenHash = tokenService.hashToken(accessToken);
+		String refreshToken = tokenService.generateRefreshToken();
+		String newRefreshTokenHash = tokenService.hashToken(refreshToken);
+		userSession.setAccessToken(accessTokenHash);
+		userSession.setRefreshToken(newRefreshTokenHash);
+		userSession.setAccessTokenExpiresAt(now.plus(Duration.ofMinutes(30)));
+		userSession.setRefreshTokenExpiresAt(now.plus(Duration.ofDays(30)));
+		sessionRepository.save(userSession);
+		return new RefreshTokenResponse(accessToken, refreshToken);
+	}
+
+	public LogoutResponse logout() {
+		UserPrincipal userPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication()
+				.getPrincipal();
+		if (!sessionRepository.existsById(userPrincipal.getSessionId())) {
+		    throw new InvalidCredentialsException("Session not found");
+		}
+
+		sessionRepository.deleteById(userPrincipal.getSessionId());
+		return new LogoutResponse("Logout successfully.");
 	}
 
 }

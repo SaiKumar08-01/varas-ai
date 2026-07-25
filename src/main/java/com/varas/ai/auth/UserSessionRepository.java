@@ -4,7 +4,6 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
 
 public interface UserSessionRepository extends JpaRepository<UserSession, Long> {
 
@@ -16,5 +15,7 @@ public interface UserSessionRepository extends JpaRepository<UserSession, Long> 
 //		""")
 	@EntityGraph(attributePaths = "user")
 	Optional<UserSession> findByAccessToken(String accessToken);
+	
+	Optional<UserSession> findByRefreshToken(String refreshToken);
 	
 }
