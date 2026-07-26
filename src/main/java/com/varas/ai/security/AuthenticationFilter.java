@@ -47,7 +47,7 @@ public class AuthenticationFilter extends OncePerRequestFilter {
 			throws ServletException, IOException {
 
 		try {
-			authenticate(request, response, filterChain);
+			authenticate(request);
 
 			filterChain.doFilter(request, response);
 
@@ -60,12 +60,11 @@ public class AuthenticationFilter extends OncePerRequestFilter {
 
 	}
 
-	private void authenticate(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+	private void authenticate(HttpServletRequest request)
 			throws IOException, ServletException {
 		String authorizationHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
 
 		if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
-			filterChain.doFilter(request, response);
 			return;
 		}
 
