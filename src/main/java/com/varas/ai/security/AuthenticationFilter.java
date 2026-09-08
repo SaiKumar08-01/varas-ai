@@ -26,7 +26,6 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-@Component
 public class AuthenticationFilter extends OncePerRequestFilter {
 
 	private final AuthenticationTokenService authenticationTokenService;
@@ -40,6 +39,11 @@ public class AuthenticationFilter extends OncePerRequestFilter {
 		this.authenticationTokenService = authenticationTokenService;
 		this.sessionRepo = sessionRepo;
 		this.authenticationEntryPoint = authenticationEntryPoint;
+	}
+	
+	@Override
+	protected boolean shouldNotFilterAsyncDispatch() {
+	    return false;
 	}
 
 	@Override
@@ -65,6 +69,7 @@ public class AuthenticationFilter extends OncePerRequestFilter {
 		String authorizationHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
 
 		if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
+			System.out.println("AUTH FILTER -> No bearer token");
 			return;
 		}
 
@@ -79,6 +84,7 @@ public class AuthenticationFilter extends OncePerRequestFilter {
 		}
 
 		UserSession userSession = session.get();
+
 		if (userSession.getRevoked()) {
 			throw new InvalidAccessTokenException("Access token has been revoked");
 		}

@@ -30,5 +30,18 @@ public class GlobalExceptionHandler {
 //		return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
 //				.body(new ApiErrorResponse(HttpStatus.UNAUTHORIZED.value(), ex.getMessage(), Instant.now()));
 //	}
+	
+	@ExceptionHandler(DocumentParsingException.class)
+	public ResponseEntity<ApiErrorResponse> handleDocumentParsingException(DocumentParsingException ex) {
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+				.body(new ApiErrorResponse(HttpStatus.BAD_REQUEST.value(), ex.getMessage(), Instant.now()));
+	}
+	
+	@ExceptionHandler(UnsupportedDocumentTypeException.class)
+	public ResponseEntity<ApiErrorResponse> handleUnsupportedDocumentTypeException(
+			UnsupportedDocumentTypeException ex) {
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+				.body(new ApiErrorResponse(HttpStatus.BAD_REQUEST.value(), ex.getMessage(), Instant.now()));
+	}
 
 }

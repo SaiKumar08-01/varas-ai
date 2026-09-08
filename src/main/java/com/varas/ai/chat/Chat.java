@@ -56,6 +56,14 @@ public class Chat {
 	
 	@Column(name = "last_message_at")
 	private Instant lastMessageAt;
+	
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
 
 	public UUID getConversationId() {
 		return conversationId;
