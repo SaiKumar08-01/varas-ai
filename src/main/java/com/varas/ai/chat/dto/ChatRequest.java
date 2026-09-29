@@ -1,5 +1,6 @@
 package com.varas.ai.chat.dto;
 
+import java.util.List;
 import java.util.UUID;
 
 import jakarta.validation.constraints.NotBlank;
@@ -19,12 +20,15 @@ public class ChatRequest {
 
 	@NotNull
 	private String model;
+	
+	private List<Long> documentIds;
 
-	public ChatRequest(UUID conversationId, String prompt, String provider, String model) {
+	public ChatRequest(UUID conversationId, String prompt, String provider, String model, List<Long> documentIds) {
 		this.conversationId = conversationId;
 		this.prompt = prompt;
 		this.provider = provider;
 		this.model = model;
+		this.documentIds = documentIds;
 	}
 
 	public UUID getConversationId() {
@@ -57,6 +61,14 @@ public class ChatRequest {
 
 	public void setModel(String model) {
 		this.model = model;
+	}
+	
+	public void setDocumentIds(List<Long> documentIds) {
+		this.documentIds = documentIds;
+	}
+	
+	public List<Long> getDocumentIds() {
+		return this.documentIds;
 	}
 
 }

@@ -1,6 +1,7 @@
 package com.varas.ai.chat.service;
 
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -19,7 +20,7 @@ import com.varas.ai.common.exception.DocumentParsingException;
 public class PdfDocumentParser implements DocumentParser {
 
 	public String extractText(MultipartFile file) throws IOException {
-		
+
 		try (PDDocument document = Loader.loadPDF(file.getBytes())) {
 			PDFTextStripper textStripper = new PDFTextStripper();
 			return textStripper.getText(document);
@@ -27,36 +28,41 @@ public class PdfDocumentParser implements DocumentParser {
 	}
 
 	@Override
-	public ParsedDocument parse(MultipartFile file) {
-		try (PDDocument document = Loader.loadPDF(file.getBytes())) {
+	public ParsedDocument parse(Path filePath) {
+
+		try (PDDocument document = Loader.loadPDF(filePath.toFile())) {
+
 			PDFTextStripper textStripper = new PDFTextStripper();
-			
-			List<ParsedPage> pages = new ArrayList<>(); 
-			
-			for (int page = 1; page <= document.getNumberOfPages(); page++) {
+
+			List<ParsedPage> pages = new ArrayList<>();
+
+			int totalPages = document.getNumberOfPages();
+
+			for (int page = 1; page <= totalPages; page++) {
+
 				textStripper.setStartPage(page);
 				textStripper.setEndPage(page);
-				
+
 				String text = textStripper.getText(document);
+
+				if (text == null) {
+					text = "";
+				}
+
 				pages.add(new ParsedPage(page, text));
 			}
-			
-			return new ParsedDocument(
-                    file.getOriginalFilename(),
-                    file.getContentType(),
-                    pages
-            );
+
+			return new ParsedDocument(filePath.getFileName().toString(), "application/pdf", pages);
+
 		} catch (IOException e) {
-			throw new DocumentParsingException(
-                    "Failed to parse PDF: " + file.getOriginalFilename(),
-                    e
-            );
+
+			throw new DocumentParsingException("Failed to parse PDF: " + filePath.getFileName(), e);
 		}
 	}
 
 	@Override
-    public boolean supports(String contentType) {
-        return MediaType.APPLICATION_PDF_VALUE.equals(contentType);
-    }
-	
+	public boolean supports(String contentType) {
+		return MediaType.APPLICATION_PDF_VALUE.equals(contentType);
+	}
+
 }

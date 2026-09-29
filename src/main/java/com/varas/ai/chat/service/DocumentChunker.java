@@ -27,7 +27,7 @@ public class DocumentChunker {
 				int end = Math.min(start + CHUNK_SIZE, text.length());
 				String chunkText = text.substring(start, end).trim();
 				if (!chunkText.isBlank()) {
-					chunks.add(new DocumentChunk(chunkText, document.fileName(), chunkIndex++));
+					chunks.add(new DocumentChunk(chunkText, document.fileName(), chunkIndex++, page.pageNumber(), document.contentType()));
 				}
 				if (end == text.length()) {
 					break;

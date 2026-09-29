@@ -18,10 +18,11 @@ public class DefaultDocumentParser {
 	}
 	
 	public ParsedDocument parse(MultipartFile file) {
-		return parsers.stream().filter(parser -> parser.supports(file.getContentType())).findFirst()
-				.orElseThrow(
-						() -> new UnsupportedDocumentTypeException("Unsupported file type: " + file.getContentType()))
-				.parse(file);
+		return null;
+//		return parsers.stream().filter(parser -> parser.supports(file.getContentType())).findFirst()
+//				.orElseThrow(
+//						() -> new UnsupportedDocumentTypeException("Unsupported file type: " + file.getContentType()))
+//				.parse(file);
 	}
 	
 }

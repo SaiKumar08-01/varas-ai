@@ -1,8 +1,14 @@
 package com.varas.ai.chat.service.impl;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.varas.ai.auth.dto.UserPrincipal;
 import com.varas.ai.chat.Document;
 import com.varas.ai.chat.DocumentStatus;
 import com.varas.ai.chat.dto.DocumentResponse;
@@ -35,7 +41,29 @@ public class DocumentServiceImpl implements DocumentService {
 
 		document = repository.save(document);
 
-		ingestionService.ingestAsync(document.getId());
+		UserPrincipal userPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication()
+				.getPrincipal();
+
+		try {
+
+			Path tempFile = Files.createTempFile("varas-ai", "-" + file.getOriginalFilename());
+
+			file.transferTo(tempFile);
+
+			ingestionService.ingestAsync(document.getId(), tempFile, userPrincipal.getId(), null);
+
+		} catch (IOException e) {
+
+			document.setStatus(DocumentStatus.FAILED);
+			document.setStage("FAILED");
+			document.setProgress(0);
+
+			repository.save(document);
+
+			throw new RuntimeException("Failed to prepare file for ingestion", e);
+		}
+
+//		ingestionService.ingestAsync(document.getId(), file, userPrincipal.getId(), null);
 
 		return new DocumentResponse(document.getId(), file.getOriginalFilename(), document.getStatus().name());
 	}

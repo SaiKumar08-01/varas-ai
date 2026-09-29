@@ -28,10 +28,9 @@ public class ChatController {
 		this.chatService = chatService;
 	}
 
-	@PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-	public ResponseEntity<ChatResponse> chat(@Valid @RequestPart("chatRequest") ChatRequest chatRequest,
-			@RequestPart("files") List<MultipartFile> files) {
-		return ResponseEntity.ok(chatService.chat(chatRequest, files));
+	@PostMapping()
+	public ResponseEntity<ChatResponse> chat(@Valid @RequestBody ChatRequest chatRequest) {
+		return ResponseEntity.ok(chatService.chat(chatRequest));
 	}
 
 }
